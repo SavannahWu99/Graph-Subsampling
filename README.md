@@ -2,7 +2,7 @@
 
 **ICLR 2023** · Shushan Wu, Huimin Cheng, Jiazhang Cai, Ping Ma and Wenxuan Zhong
 
-[Paper](https://openreview.net/forum?id=w9WUQkBvpI) · [PDF](https://openreview.net/pdf?id=w9WUQkBvpI) · [Slides](https://iclr.cc/media/iclr-2023/Slides/10973.pdf) · [Python example](ORG_sub.py) · [Citation](#citation)
+[Paper](https://openreview.net/forum?id=w9WUQkBvpI) · [PDF](https://openreview.net/pdf?id=w9WUQkBvpI) · [Slides](https://iclr.cc/media/iclr-2023/Slides/10973.pdf) · [Quick start](#quick-start) · [Original Python script](ORG_sub.py) · [Citation](#citation)
 
 How many communities does a large network contain? Graph sampling can reduce the cost of estimation, but a small sample may miss entire communities. **ORG-sub** uses changes in Ollivier–Ricci curvature to explore the network without knowing its community labels.
 
@@ -12,7 +12,31 @@ How many communities does a large network contain? Graph sampling can reduce the
 2. Among neighboring edges that have not been traversed, choose the one whose curvature differs most from the current edge. This is the absolute difference in Equation 9 of the paper.
 3. Collect the endpoints and return the subgraph induced by the sampled nodes. The paper studies how estimating the number of communities from these subgraphs compares with using the full graph.
 
-## Examples
+## Quick start
+
+Try ORG-sub on a 1,000-node network. This example uses a [tested fork of Little Ball of Fur](https://github.com/SavannahWu99/littleballoffur/tree/06215bcab5b36ba9663e4fab0b4ef3ad60889f1f). The [upstream pull request](https://github.com/benedekrozemberczki/littleballoffur/pull/33) tracks the proposed integration.
+
+In a fresh Python 3.11 environment, install the pinned version.
+
+```bash
+python -m pip install "numpy<2" "networkit==11.1" "networkx==3.6.1" "https://github.com/SavannahWu99/littleballoffur/archive/06215bcab5b36ba9663e4fab0b4ef3ad60889f1f.zip"
+```
+
+```python
+import networkx as nx
+from littleballoffur import ORGSampler
+
+G = nx.barabasi_albert_graph(1000, 2, seed=11)
+sampler = ORGSampler(number_of_nodes=500, seed=42)
+subgraph = sampler.sample(G)
+assert subgraph.number_of_nodes() == 500
+```
+
+The sampler accepts simple undirected NetworkX and NetworKit graphs with nodes numbered from `0` to `n - 1`. It measures distance in hops. To reuse precomputed edge curvatures, pass a mapping from edge pairs to scores as `sampler.sample(G, curvatures=scores)`.
+
+This implementation uses a seeded tie-break and restarts at the sample boundary when possible. Individual draws can differ from the original research script.
+
+## Original research examples
 
 [ORG_sub.py](ORG_sub.py) contains the original Python implementation and a stochastic block model example. Running the script generates an 80-node graph with four blocks and requests an eight-node sample. The example stores the result in `sub_G`.
 
