@@ -4,13 +4,15 @@
 
 [Paper](https://openreview.net/forum?id=w9WUQkBvpI) · [PDF](https://openreview.net/pdf?id=w9WUQkBvpI) · [Slides](https://iclr.cc/media/iclr-2023/Slides/10973.pdf) · [Quick start](#quick-start) · [Original Python script](ORG_sub.py) · [Citation](#citation)
 
-How many communities does a large network contain? Graph sampling can reduce the cost of estimation, but a small sample may miss entire communities. **ORG-sub** uses changes in Ollivier–Ricci curvature to explore the network without knowing its community labels.
+How many communities does a large network contain? Many community detection methods need this number as an input. Graph sampling can reduce the cost of estimating it, but a small sample may miss entire communities. **ORG-sub** uses changes in Ollivier–Ricci curvature to explore the network without knowing its community labels.
 
 ## How the sampler works
 
 1. Start from a randomly chosen edge in an undirected graph.
 2. Among neighboring edges that have not been traversed, choose the one whose curvature differs most from the current edge. This is the absolute difference in Equation 9 of the paper.
-3. Collect the endpoints and return the subgraph induced by the sampled nodes. The paper studies how estimating the number of communities from these subgraphs compares with using the full graph.
+3. Collect the endpoints and return the induced subgraph on the sampled nodes.
+
+Estimating the number of communities is a separate step. In [Section 4.2](https://openreview.net/pdf?id=w9WUQkBvpI#page=7), we draw several subgraphs, use network cross-validation to estimate the number of communities in each one, then average the estimates.
 
 ## Quick start
 
