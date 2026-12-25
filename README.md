@@ -1,23 +1,54 @@
-# Graph-Subsampling
-Code for [ICLR 2023] Subsampling in Large Graphs Using Ricci Curvature
+# ORG-sub · Subsampling in Large Graphs Using Ricci Curvature
 
+**ICLR 2023** · Shushan Wu, Huimin Cheng, Jiazhang Cai, Ping Ma and Wenxuan Zhong
 
-## Environment:
-Python 3.7
+[Paper](https://openreview.net/forum?id=w9WUQkBvpI) · [PDF](https://openreview.net/pdf?id=w9WUQkBvpI) · [Slides](https://iclr.cc/media/iclr-2023/Slides/10973.pdf) · [Python example](ORG_sub.py) · [Citation](#citation)
 
-## Required Packages:
+How many communities does a large network contain? Graph sampling can reduce the cost of estimation, but a small sample may miss entire communities. **ORG-sub** uses changes in Ollivier–Ricci curvature to explore the network without knowing its community labels.
 
-little ball of fur. 2.2.2 <br />
-networkx >=2.0, < 2.7 <br />
-GraphRicciCurvature 0.5.3.1
+## How the sampler works
 
+1. Start from a randomly chosen edge in an undirected graph.
+2. Among neighboring edges that have not been traversed, choose the one whose curvature differs most from the current edge. This is the absolute difference in Equation 9 of the paper.
+3. Collect the endpoints and return the subgraph induced by the sampled nodes. The paper studies how estimating the number of communities from these subgraphs compares with using the full graph.
 
-## Example code:
-ORG_sub.py
+## Examples
 
-## Real world dataset in the paper:
-The adjacency matrix of the political books: adj_polbook.csv <br />
-The adjacency matrix of the political blogs: adj_polblog.csv <br />
-The adjacency matrix of the Facebook: adj_facebook.csv <br />
-The adjacency matrix of the Cora: adj_cora.csv <br />
-The adjacency matrix of the PubMed: adj_pubmed.csv
+[ORG_sub.py](ORG_sub.py) contains the original Python implementation and a stochastic block model example. Running the script generates an 80-node graph with four blocks and requests an eight-node sample. The example stores the result in `sub_G`.
+
+```bash
+python ORG_sub.py
+```
+
+The original environment used Python 3.7, Little Ball of Fur 2.2.2, NetworkX >=2.0 and <2.7, and GraphRicciCurvature 0.5.3.1. The script runs the example on import. For a different graph, adapt the example at the end of the file.
+
+[Est_number_of_communities_example.R](Est_number_of_communities_example.R) illustrates the separate community count estimation step. The driver expects a headerless adjacency matrix named `A_full.csv` and a configured R environment, including the parallel backend and an `estimate_mode` helper. The Python example does not generate this file.
+
+## Real networks
+
+[Download the adjacency matrices](real%20data.zip). The archive contains four networks from the paper.
+
+| Network | File |
+| --- | --- |
+| Political books | `adj_polbook.csv` |
+| Political blogs | `adj_polblog.csv` |
+| Facebook | `adj_facebook.csv` |
+| Cora | `adj_cora.csv` |
+
+The paper also evaluates PubMed. Its adjacency matrix is absent from this archive.
+
+## Citation
+
+If you use ORG-sub, please cite the [ICLR paper](https://openreview.net/forum?id=w9WUQkBvpI).
+
+```bibtex
+@inproceedings{wu2023subsampling,
+  title     = {Subsampling in Large Graphs Using {Ricci} Curvature},
+  author    = {Wu, Shushan and Cheng, Huimin and Cai, Jiazhang and Ma, Ping and Zhong, Wenxuan},
+  booktitle = {The Eleventh International Conference on Learning Representations},
+  year      = {2023},
+  url       = {https://openreview.net/forum?id=w9WUQkBvpI}
+}
+```
+
+[Machine-readable citation](CITATION.cff) · [MIT license](LICENSE)
